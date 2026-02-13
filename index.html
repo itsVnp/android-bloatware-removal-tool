@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CleanMobile - Android Bloatware Remover</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <path d="M20 5L5 12V20C5 28.5 11 35.5 20 37C29 35.5 35 28.5 35 20V12L20 5Z"
+                        fill="url(#gradient1)" />
+                    <path d="M16 20L18.5 22.5L24 17" stroke="white" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <defs>
+                        <linearGradient id="gradient1" x1="5" y1="5" x2="35" y2="37">
+                            <stop offset="0%" stop-color="#667eea" />
+                            <stop offset="100%" stop-color="#764ba2" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <h1>CleanMobile</h1>
+            </div>
+            <div class="connection-status" id="connectionStatus">
+                <span class="status-dot"></span>
+                <span class="status-text">Not Connected</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Device Connection Section -->
+            <section class="card device-section">
+                <h2>Device Connection</h2>
+                <div class="device-info" id="deviceInfo">
+                    <div class="no-device">
+                        <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+                            <rect x="20" y="10" width="40" height="60" rx="4" stroke="currentColor" stroke-width="2" />
+                            <circle cx="40" cy="65" r="2" fill="currentColor" />
+                            <line x1="25" y1="15" x2="55" y2="15" stroke="currentColor" stroke-width="2" />
+                        </svg>
+                        <p>Connect your Android device via USB</p>
+                        <button class="btn btn-primary" id="detectDeviceBtn">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path
+                                    d="M17 10C17 13.866 13.866 17 10 17C6.134 17 3 13.866 3 10C3 6.134 6.134 3 10 3C13.866 3 17 6.134 17 10Z"
+                                    stroke="currentColor" stroke-width="2" />
+                                <path d="M10 6V10L13 13" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" />
+                            </svg>
+                            Detect Device
+                        </button>
+                    </div>
+                    <div class="device-connected hidden" id="deviceConnected">
+                        <div class="device-details">
+                            <div class="detail-row">
+                                <span class="label">Device Model:</span>
+                                <span class="value" id="deviceModel">-</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Android Version:</span>
+                                <span class="value" id="androidVersion">-</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Serial Number:</span>
+                                <span class="value" id="serialNumber">-</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Battery Level:</span>
+                                <span class="value" id="batteryLevel">-</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" id="refreshDeviceBtn">Refresh</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- App Management and Log Section - Side by Side -->
+            <div class="content-grid hidden" id="contentGrid">
+                <!-- App Management Section -->
+                <section class="card apps-section" id="appsSection">
+                    <div class="section-header">
+                        <h2>Installed Applications</h2>
+                        <div class="controls">
+                            <div class="search-box">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="2" />
+                                    <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" />
+                                </svg>
+                                <input type="text" id="searchInput" placeholder="Search apps...">
+                            </div>
+                            <select id="filterSelect" class="filter-select">
+                                <option value="all">All Apps</option>
+                                <option value="user">User Apps</option>
+                                <option value="system">System Apps</option>
+                                <option value="bloatware">Potential Bloatware</option>
+                                <option value="recommended">Recommended to Remove</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalApps">0</div>
+                            <div class="stat-label">Total Apps</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="userApps">0</div>
+                            <div class="stat-label">User Apps</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="systemApps">0</div>
+                            <div class="stat-label">System Apps</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="selectedApps">0</div>
+                            <div class="stat-label">Selected</div>
+                        </div>
+                    </div>
+
+                    <div class="action-bar">
+                        <button class="btn btn-secondary" id="selectAllBtn">Select All</button>
+                        <button class="btn btn-secondary" id="deselectAllBtn">Deselect All</button>
+                        <button class="btn btn-danger" id="uninstallSelectedBtn" disabled>
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M3 5H17M8 5V3H12V5M8 9V15M12 9V15M5 5L6 17H14L15 5" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            Uninstall Selected
+                        </button>
+                    </div>
+
+                    <div class="apps-list" id="appsList">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <p>Loading applications...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Log Section -->
+                <section class="card log-section" id="logSection">
+                    <h2>Activity Log</h2>
+                    <div class="log-content" id="logContent">
+                        <div class="log-entry info">
+                            <span class="log-time">00:00:00</span>
+                            <span class="log-message">Ready to connect device</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="clearLogBtn">Clear Log</button>
+                </section>
+            </div>
+
+            <!-- Disclaimer Section -->
+            <section class="card disclaimer-section">
+                <h3>⚠️ Important Disclaimer</h3>
+                <div class="disclaimer-content">
+                    <p><strong>Use at your own risk!</strong> Uninstalling system applications may cause device
+                        instability or loss of functionality.</p>
+                    <ul>
+                        <li>Apps marked as <span class="badge-important">IMPORTANT</span> should <strong>never</strong>
+                            be removed</li>
+                        <li>Always research an app before uninstalling it</li>
+                        <li>Create a backup of your device before making changes</li>
+                        <li>Some apps cannot be uninstalled without root access</li>
+                        <li>This tool uses ADB to remove apps - no root required</li>
+                    </ul>
+                    <p class="disclaimer-note">The developers are not responsible for any damage caused by using this
+                        tool.</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>CleanMobile</h4>
+                    <p>Open-source Android bloatware removal tool</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation"
+                                target="_blank">UAD Database</a></li>
+                        <li><a href="https://developer.android.com/tools/adb" target="_blank">ADB Documentation</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Safety Tips</h4>
+                    <ul>
+                        <li>Research before removing</li>
+                        <li>Backup your device</li>
+                        <li>Avoid system apps</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 CleanMobile. Released under MIT License. Use at your own risk.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal hidden" id="confirmModal">
+        <div class="modal-content">
+            <h3>Confirm Uninstall</h3>
+            <p id="confirmMessage">Are you sure you want to uninstall the selected app(s)?</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                <button class="btn btn-danger" id="confirmBtn">Uninstall</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
